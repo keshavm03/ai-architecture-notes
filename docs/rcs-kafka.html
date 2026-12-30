@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCS and Kafka · AI Architecture Notes</title>
+<meta name="description" content="Learn to design an RCS bulk-send pipeline with Kafka, durable outcomes, and delivery receipts.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap masthead">
+    <a class="brand" href="./">AI Architecture Notes</a>
+    <nav aria-label="Chapters"><a href="system-design.html">System design</a>
+<a href="agent-harness.html">Agent harnesses</a>
+<a href="cs-fundamentals.html">CS interview questions</a>
+<a href="networking.html">Networking and SSH</a>
+<a href="pdfs.html">PDF library</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="article-head">
+  <p class="crumb"><a href="./">Library</a> / <a href="pdfs.html">PDF library</a></p>
+  <h1>RCS and Kafka</h1>
+  <p class="lead">Learn bulk RCS delivery from campaign intake through Kafka dispatch, provider acceptance, delivery receipts and inbound replies.</p>
+  <p class="pdf-actions"><a href="downloads/RCS-and-Kafka-System-Design-Study-Guide.pdf">Open the 15-page study guide</a> · <a href="labs/rcs_kafka_lab.py" download>Download the Python lab</a></p>
+</div>
+<div class="article-layout">
+  <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#structure">Production structure</a></li><li><a href="#design">Working design</a></li><li><a href="#lab">Run the lab</a></li></ul></nav></aside>
+  <article class="prose">
+    <section aria-labelledby="structure"><h2 id="structure">Production structure</h2>
+      <ol class="flow"><li>Campaign API</li><li>Kafka send topic</li><li>Worker and RCS provider</li><li>Receipts and ledger</li></ol>
+      <p>The campaign API durably records per-recipient work. Kafka carries send events to consumers. Workers enforce consent and rate limits before calling the provider. Provider callbacks arrive on a separate path and update the delivery ledger.</p>
+      <dl class="roles">
+        <dt>RCS and RBM</dt><dd>Rich Communication Services is the channel. RCS Business Messaging lets approved business agents send rich messages and receive interactions.</dd>
+        <dt>Partition and offset</dt><dd>A partition is an ordered log. The offset is a position in that log. The consumer group saves its resume position after the worker records the outcome.</dd>
+        <dt>Receipt</dt><dd>A provider event about delivery or read status. Acceptance, delivery and reading are distinct facts.</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="design"><h2 id="design">Working design</h2>
+      <ol><li><strong>Admit.</strong> Record the campaign, send rows, and outbox events with stable IDs.</li>
+      <li><strong>Dispatch.</strong> Publish work, check consent and capability, call the provider and save the result before committing the offset.</li>
+      <li><strong>Recover.</strong> Retry documented pre-accept rejections on a schedule. Reconcile ambiguous outcomes using the provider record or a supported idempotency key.</li>
+      <li><strong>Reconcile receipts.</strong> Authenticate callbacks, deduplicate, correlate by provider message ID, and retain observed delivery and read times.</li></ol>
+      <p>The PDF shows the complete data model, backpressure, retry and fallback rules, capacity sizing, tests, and a three-part glossary.</p>
+    </section>
+    <section aria-labelledby="lab"><h2 id="lab">Run the lab</h2>
+      <p>Use Python 3.10 or later. The default mode creates temporary SQLite state and models Kafka-style offsets in memory. It uses a fake provider and fictional recipient IDs.</p>
+      <pre><code>python3 rcs_kafka_lab.py</code></pre>
+      <p>The optional broker mode uses a dedicated local Kafka instance and manual commits. The PDF includes setup instructions. Both modes exercise a worker crash after provider acceptance, a scheduled retry, a non-capable recipient and duplicate or out-of-order receipts.</p>
+      <p><a href="downloads/RCS-and-Kafka-System-Design-Study-Guide.pdf">Read the guide and glossary</a></p>
+    </section>
+  </article>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap foot"><span>AI Architecture Notes</span>
+    <a href="https://github.com/keshavm03/ai-architecture-notes">View source on GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
