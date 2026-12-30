@@ -156,3 +156,16 @@ p code { background: #eef1e8; border-radius: .2rem; padding: .08em .24em; overfl
   .roles dt { padding-bottom: 0; }
   .roles dd { border-top: 0; padding-top: .2rem; }
 }
+
+.pdf-card { padding-right: 1.35rem; }
+.pdf-card:hover { background: #fdfcf9; border-color: var(--line); }
+.pdf-card .pdf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .35rem 1rem;
+  margin-top: 1rem;
+  font-size: .9rem;
+}
+.pdf-actions a { font-weight: 650; }

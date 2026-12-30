@@ -1,10 +1,14 @@
 # AI Architecture Notes
 
-A static reading library for AI system design, agent harnesses, CS interviews, and networking. The source and downloadable study guide live in `docs/`.
+A static reading library for AI system design, agent harnesses, CS interviews, and networking. The site, downloadable PDFs, and runnable study labs live in `docs/`.
 
 ## Read locally
 
 Serve the site from the repository root with `python3 -m http.server 8000 --directory docs`, then open `http://localhost:8000`.
+
+## Study labs
+
+Run `python3 docs/labs/study_labs.py --help` to see the available local labs. The Redis exercise requires the local `redis-server` and `redis-cli` executables.
 
 ## Publishing
 
