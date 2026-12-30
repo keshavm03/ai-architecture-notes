@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS interview questions · AI Architecture Notes</title>
+<meta name="description" content="DBMS, operating systems, data structures, and APIs, with answer signals for interviewers.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap masthead">
+    <a class="brand" href="./">AI Architecture Notes</a>
+    <nav aria-label="Chapters"><a href="system-design.html">System design</a>
+<a href="agent-harness.html">Agent harnesses</a>
+<a href="cs-fundamentals.html" aria-current="page">CS interview questions</a>
+<a href="networking.html">Networking and SSH</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="article-head">
+  <p class="crumb"><a href="./">Library</a></p>
+  <h1>CS interview questions</h1><p class="lead">DBMS, operating systems, data structures, and APIs, with answer signals for interviewers.</p>
+</div>
+<div class="article-layout">
+  <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#dbms">DBMS</a></li><li><a href="#os">Operating systems and concurrency</a></li><li><a href="#dsa">Data structures and algorithms</a></li><li><a href="#api">APIs and agent systems</a></li></ul></nav></aside>
+  <article class="prose"><section aria-labelledby="dbms"><h2 id="dbms">DBMS</h2><details><summary>How would you query all merchants, including those with zero leads?</summary><p><strong>Listen for.</strong> Use a LEFT JOIN from merchants to leads and count a non-null lead ID. Counting every joined row can give one for an unmatched merchant.</p></details>
+<details><summary>How does an index speed up reads? What does it cost?</summary><p><strong>Listen for.</strong> It can help the database avoid scanning the whole table. Indexes use storage and add maintenance work on writes.</p></details>
+<details><summary>Two workers process the same webhook at once. How would you prevent duplicate records?</summary><p><strong>Listen for.</strong> Use a stable event ID, a unique database constraint, and an insert path that treats a conflict as an already processed event.</p></details>
+<details><summary>Give an example where a transaction matters.</summary><p><strong>Listen for.</strong> In a money transfer, debit and credit should commit together. Ask how a concurrent transfer could interact with the same balance.</p></details></section>
+<section aria-labelledby="os"><h2 id="os">Operating systems and concurrency</h2><details><summary>What’s the difference between a process and a thread?</summary><p><strong>Listen for.</strong> Processes generally have separate address spaces. Threads in one process share an address space and can share data.</p></details>
+<details><summary>What is a race condition? Give an example.</summary><p><strong>Listen for.</strong> The result depends on interleaving. Two workers can lose an update if both read a shared value and then write an incremented copy.</p></details>
+<details><summary>How can consistent lock ordering prevent a deadlock?</summary><p><strong>Listen for.</strong> Workers acquire shared locks in the same order, preventing a cycle of workers waiting for one another.</p></details></section>
+<section aria-labelledby="dsa"><h2 id="dsa">Data structures and algorithms</h2><details><summary>Which data structure finds duplicate event IDs in one pass?</summary><p><strong>Listen for.</strong> A hash set. Expected time is O(n) and extra space is O(n).</p></details>
+<details><summary>What data structure processes jobs in arrival order?</summary><p><strong>Listen for.</strong> A FIFO queue. A priority queue is useful when some jobs need to run first.</p></details>
+<details><summary>When would you use a hash map for a lookup?</summary><p><strong>Listen for.</strong> For key-based lookup with average constant-time access under typical assumptions. Ask how the answer changes when ordered traversal matters.</p></details></section>
+<section aria-labelledby="api"><h2 id="api">APIs and agent systems</h2><details><summary>A tool times out after you ask it to send a message. Is it safe to retry?</summary><p><strong>Listen for.</strong> The first attempt may have succeeded. Check the operation outcome or use an idempotency key supported by the downstream system.</p></details>
+<details><summary>What should an agent do if a live data lookup fails?</summary><p><strong>Listen for.</strong> Report that the data could not be fetched, avoid inventing values, and diagnose the failed layer using the tool result and trace.</p></details>
+<details><summary>How would you test a prompt that looks good on the examples you wrote?</summary><p><strong>Listen for.</strong> Use held-out conversations, vary the language and phrasing, and compare the relevant error types across versions.</p></details></section></article>
+</div></main>
+<footer class="footer">
+  <div class="wrap foot"><span>AI Architecture Notes</span>
+    <a href="https://github.com/keshavm03/ai-architecture-notes">View source on GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

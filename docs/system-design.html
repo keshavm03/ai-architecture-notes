@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System design · AI Architecture Notes</title>
+<meta name="description" content="Model serving, retrieval, evaluation, and a framework for system-design interviews.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap masthead">
+    <a class="brand" href="./">AI Architecture Notes</a>
+    <nav aria-label="Chapters"><a href="system-design.html" aria-current="page">System design</a>
+<a href="agent-harness.html">Agent harnesses</a>
+<a href="cs-fundamentals.html">CS interview questions</a>
+<a href="networking.html">Networking and SSH</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="article-head">
+  <p class="crumb"><a href="./">Library</a></p>
+  <h1>System design</h1><p class="lead">Model serving, retrieval, evaluation, and a framework for system-design interviews.</p>
+</div>
+<div class="article-layout">
+  <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#problem">Start with the problem</a></li><li><a href="#architecture">Map the request path</a></li><li><a href="#serving">Model serving and cost</a></li><li><a href="#evals">Evaluate the full workflow</a></li><li><a href="#guide">Full study guide</a></li></ul></nav></aside>
+  <article class="prose"><section aria-labelledby="problem"><h2 id="problem">Start with the problem</h2>
+<p>Pick a user outcome you can observe. For a support assistant, “resolve the request accurately” is easier to test if you define which requests qualify and what counts as completion. Record a latency target and the cost per verified resolution.</p>
+<p>Write down the inputs, the source of truth, and the actions the system can take. Separate requests for information from requests that change external state.</p></section>
+<section aria-labelledby="architecture"><h2 id="architecture">Map the request path</h2>
+<ol class="flow"><li>Receive request</li><li>Build context</li><li>Run model and tools</li><li>Verify and deliver</li></ol>
+<p>The entry point identifies the user and conversation. An orchestration layer chooses the route. It can retrieve documents, call live APIs, or use a tool to perform an action. The system verifies the result before showing the response or confirming a change.</p>
+<ul><li><strong>Document retrieval.</strong> Search, rank, and send relevant passages to the model. Measure retrieval recall separately from answer accuracy.</li>
+<li><strong>Live business data.</strong> Query the system that owns the record. Keep user scope and freshness explicit.</li>
+<li><strong>Actions.</strong> Use structured inputs, permissions, and a way to reconcile an ambiguous timeout before retrying a write.</li></ul></section>
+<section aria-labelledby="serving"><h2 id="serving">Model serving and cost</h2>
+<p>During <strong>prefill</strong>, the model processes the input context. During <strong>decoding</strong>, it generates output tokens. Long prompts, repeated model calls, and slow tools can each dominate latency on different routes.</p>
+<p>Track time to first useful response, total response time, model rounds, tool calls, input tokens, and cached input tokens. A prompt cache reuses eligible input prefixes. A data cache reuses fetched results and needs a freshness policy. Session storage lets a later turn resume the conversation.</p></section>
+<section aria-labelledby="evals"><h2 id="evals">Evaluate the full workflow</h2>
+<p>Use labeled conversations from different users and time periods. Include missing records, ambiguous requests, wrong tool arguments, and tool timeouts. Inspect whether the agent chose the right tool, whether the tool succeeded, and whether the final response represented the outcome accurately.</p>
+<p>When comparing two versions, run them on the same held-out cases and inspect slices such as task type and language. Pair aggregate quality scores with cost and latency measurements.</p></section>
+<section aria-labelledby="guide"><h2 id="guide">Full study guide</h2>
+<p><a class="download" href="downloads/AI-System-Design-Architecture-and-Interview-Guide.pdf">AI System Design Architecture and Interview Guide (PDF, 53 pages)</a></p>
+<section class="sources"><h2>Further reading</h2><ul><li><a href="https://github.com/ombharatiya/AI-Engineer-Interview-Questions/tree/main/11-ai-system-design">AI system design case studies</a></li><li><a href="https://github.com/ombharatiya/ai-system-design-guide">Production AI System Design Guide</a></li></ul></section></section></article>
+</div></main>
+<footer class="footer">
+  <div class="wrap foot"><span>AI Architecture Notes</span>
+    <a href="https://github.com/keshavm03/ai-architecture-notes">View source on GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

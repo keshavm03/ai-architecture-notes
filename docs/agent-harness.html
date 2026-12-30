@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent harnesses · AI Architecture Notes</title>
+<meta name="description" content="Trace a model-and-tool loop and see what the gateway, runtime, and business APIs each own.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap masthead">
+    <a class="brand" href="./">AI Architecture Notes</a>
+    <nav aria-label="Chapters"><a href="system-design.html">System design</a>
+<a href="agent-harness.html" aria-current="page">Agent harnesses</a>
+<a href="cs-fundamentals.html">CS interview questions</a>
+<a href="networking.html">Networking and SSH</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="article-head">
+  <p class="crumb"><a href="./">Library</a></p>
+  <h1>Agent harnesses</h1><p class="lead">Trace a model-and-tool loop and see what the gateway, runtime, and business APIs each own.</p>
+</div>
+<div class="article-layout">
+  <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#roles">The components</a></li><li><a href="#walkthrough">Trace a merchant question</a></li><li><a href="#comparison">Reference and deployed patterns</a></li><li><a href="#verification">Check the tool outcome</a></li></ul></nav></aside>
+  <article class="prose"><section aria-labelledby="roles"><h2 id="roles">The components</h2>
+<p>An agent harness is the software that runs a turn around a model. It constructs the prompt, exposes tools, executes requested calls, returns their results to the model, and stops when the turn completes or hits a limit.</p>
+<dl class="roles">
+<dt>Application</dt><dd>Collects channel context and business rules for the current user and conversation.</dd>
+<dt>Gateway</dt><dd>Routes a turn to a runtime and worker. It can use a session mapping to keep the turn on a worker that already holds the conversation.</dd>
+<dt>Executor and runtime</dt><dd>Prepare or resume the session, invoke the model, and execute the tool loop. OpenCode is one example of a runtime that can run as a local HTTP service.</dd>
+<dt>MCP server</dt><dd>Exposes tools over the Model Context Protocol. The tool implementation calls the business API that owns the data or action.</dd>
+</dl></section>
+<section aria-labelledby="walkthrough"><h2 id="walkthrough">Trace a merchant question</h2>
+<p>In this fictional example, a merchant asks, “Who was my latest lead?”</p>
+<ol class="flow"><li>Message intake</li><li>Application context</li><li>Gateway routing</li><li>Executor and runtime</li></ol>
+<ol><li>The application identifies the merchant and packages the question, conversation, and tool permissions.</li>
+<li>The gateway picks an executor. The runtime resumes the conversation and gives the model the context and tool definitions.</li>
+<li>The model requests a lead lookup. The runtime calls the tool through MCP. The merchant backend supplies the latest record subject to access rules.</li>
+<li>The model receives the result and writes a reply grounded in the available fields. The messaging layer returns it to the merchant.</li></ol></section>
+<section aria-labelledby="comparison"><h2 id="comparison">Reference and deployed patterns</h2>
+<dl class="roles"><dt>Reference support-agent design</dt><dd>A conversation gateway feeds an orchestrator. The orchestrator can retrieve policy documents, call account or action tools, and produce a checked response.</dd>
+<dt>Separated service design</dt><dd>Channel intake, business policy, runtime routing, the model loop, and tool implementation live in different components. This makes ownership clearer and adds network boundaries that need timeouts, metrics, and recovery.</dd>
+<dt>Session storage</dt><dd>A runtime can snapshot conversation state for recovery on another worker. A write tool needs its own durable outcome or idempotency record because restoring the conversation leaves the write’s external outcome unresolved.</dd></dl></section>
+<section aria-labelledby="verification"><h2 id="verification">Check the tool outcome</h2>
+<p>Test that a lookup stays within the merchant’s scope and that the answer respects missing or masked fields. Simulate a worker restart to check that the session resumes. For a write tool, simulate losing the response after it commits and verify that a retry does not repeat the side effect.</p>
+<p>Measure tool success, grounded replies, and cost per verified resolution. A completed model turn and a delivered user message are separate events.</p><section class="sources"><h2>Further reading</h2><ul><li><a href="https://github.com/ombharatiya/AI-Engineer-Interview-Questions/tree/main/06-agents-and-tool-use">Agents, tool use, and MCP</a></li><li><a href="https://github.com/ombharatiya/AI-Engineer-Interview-Questions/tree/main/11-ai-system-design/case-studies">Support-agent and gateway case studies</a></li><li><a href="https://opencode.ai/docs/">OpenCode documentation</a></li><li><a href="https://github.com/ombharatiya/ai-system-design-guide/tree/main/07-agentic-systems">Agentic systems and durable execution</a></li></ul></section></section></article>
+</div></main>
+<footer class="footer">
+  <div class="wrap foot"><span>AI Architecture Notes</span>
+    <a href="https://github.com/keshavm03/ai-architecture-notes">View source on GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

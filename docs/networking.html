@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking and SSH · AI Architecture Notes</title>
+<meta name="description" content="How connections, SSH, jump hosts, port forwarding, sshuttle, and VPNs fit together.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap masthead">
+    <a class="brand" href="./">AI Architecture Notes</a>
+    <nav aria-label="Chapters"><a href="system-design.html">System design</a>
+<a href="agent-harness.html">Agent harnesses</a>
+<a href="cs-fundamentals.html">CS interview questions</a>
+<a href="networking.html" aria-current="page">Networking and SSH</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="article-head">
+  <p class="crumb"><a href="./">Library</a></p>
+  <h1>Networking and SSH</h1><p class="lead">How connections, SSH, jump hosts, port forwarding, sshuttle, and VPNs fit together.</p>
+</div>
+<div class="article-layout">
+  <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#connections">Connections and tunnels</a></li><li><a href="#ssh">A shell, a jump, and a forwarded port</a></li><li><a href="#vpn">VPN, split tunnel, and sshuttle</a></li><li><a href="#troubleshooting">Identify the failing layer</a></li></ul></nav></aside>
+  <article class="prose"><section aria-labelledby="connections"><h2 id="connections">Connections and tunnels</h2>
+<p>A network connection links endpoints. A client usually reaches a service by a hostname or IP address and a port. DNS resolves a hostname to an address. Routing chooses the network path, and the service decides whether to accept the connection.</p>
+<p>A tunnel carries traffic inside another protocol or connection. SSH, or Secure Shell, can open an encrypted remote session or carry forwarded traffic. A jump host is an intermediate server that can reach a destination the client reaches through it.</p></section>
+<section aria-labelledby="ssh"><h2 id="ssh">A shell, a jump, and a forwarded port</h2>
+<pre><code>ssh user@jump.example
+ssh -J user@jump.example user@app.internal
+ssh -N -L 127.0.0.1:13306:db.internal:3306 user@jump.example</code></pre>
+<p>The first command opens a shell on the jump host. The second opens SSH to the target through the jump host. The third listens on a local port and forwards traffic over SSH. A database client can connect to <code>127.0.0.1:13306</code> while the jump host opens the onward connection to the database.</p></section>
+<section aria-labelledby="vpn"><h2 id="vpn">VPN, split tunnel, and sshuttle</h2>
+<p>A VPN extends network access over another network. A split tunnel sends selected destinations through that path and lets other traffic follow its normal route. A CIDR such as <code>10.0.0.0/16</code> describes the set of addresses a routing rule can match.</p>
+<p><code>sshuttle</code> is an open-source tool that intercepts traffic for selected ranges and proxies TCP connections over SSH. Applications keep using their normal destination addresses. The <code>--dns</code> option forwards supported DNS queries so private names can be resolved from the remote network.</p>
+<p>A workstation command such as <code>vpn</code> may be a shell alias wrapping a specific product or tool. Check the alias definition to learn what that particular workstation runs.</p></section>
+<section aria-labelledby="troubleshooting"><h2 id="troubleshooting">Identify the failing layer</h2>
+<ul><li><strong>Name resolution.</strong> Does the hostname resolve to the expected address?</li>
+<li><strong>Reachability.</strong> Can the route reach the intended host and port?</li>
+<li><strong>Protocol and identity.</strong> After the connection opens, does the remote service accept the credentials and permissions?</li></ul>
+<section class="sources"><h2>Further reading</h2><ul><li><a href="https://man.openbsd.org/ssh.1">OpenSSH manual</a></li><li><a href="https://sshuttle.readthedocs.io/en/stable/how-it-works.html">How sshuttle works</a></li><li><a href="https://kubernetes.io/docs/tasks/access-application-cluster/port-forward-access-application-cluster/">Kubernetes port forwarding</a></li></ul></section></section></article>
+</div></main>
+<footer class="footer">
+  <div class="wrap foot"><span>AI Architecture Notes</span>
+    <a href="https://github.com/keshavm03/ai-architecture-notes">View source on GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
