@@ -25,7 +25,7 @@
   <h1>System design</h1><p class="lead">Model serving, retrieval, evaluation, and a framework for system-design interviews.</p>
 </div>
 <div class="article-layout">
-  <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#problem">Start with the problem</a></li><li><a href="#architecture">Map the request path</a></li><li><a href="#serving">Model serving and cost</a></li><li><a href="#evals">Evaluate the full workflow</a></li><li><a href="#guide">Full study guide</a></li></ul></nav></aside>
+  <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#problem">Start with the problem</a></li><li><a href="#architecture">Map the request path</a></li><li><a href="#serving">Model serving and cost</a></li><li><a href="#evals">Evaluate the full workflow</a></li><li><a href="#data-layer">The AI data layer</a></li><li><a href="#guide">Full study guide</a></li></ul></nav></aside>
   <article class="prose"><section aria-labelledby="problem"><h2 id="problem">Start with the problem</h2>
 <p>Pick a user outcome you can observe. For a support assistant, “resolve the request accurately” is easier to test if you define which requests qualify and what counts as completion. Record a latency target and the cost per verified resolution.</p>
 <p>Write down the inputs, the source of truth, and the actions the system can take. Separate requests for information from requests that change external state.</p></section>
@@ -41,6 +41,13 @@
 <section aria-labelledby="evals"><h2 id="evals">Evaluate the full workflow</h2>
 <p>Use labeled conversations from different users and time periods. Include missing records, ambiguous requests, wrong tool arguments, and tool timeouts. Inspect whether the agent chose the right tool, whether the tool succeeded, and whether the final response represented the outcome accurately.</p>
 <p>When comparing two versions, run them on the same held-out cases and inspect slices such as task type and language. Pair aggregate quality scores with cost and latency measurements.</p></section>
+
+<section aria-labelledby="data-layer"><h2 id="data-layer">The AI data layer</h2>
+<p>Use the data-systems chapter to choose where an AI assistant gets its facts. A policy question can use retrieval, a live order question needs an authorized serving API, and a cohort question belongs behind an analytics tool with a visible freshness cutoff.</p>
+<ul><li><a href="data-systems.html">Read Data systems and HBase</a></li>
+<li><a href="downloads/Data-Systems-HBase-Kafka-and-AI-Study-Guide.pdf">Open the 28-page data-layer study guide</a></li>
+<li><a href="downloads/AI-System-Design-Practical-Guide.pdf">Open the expanded practical AI design guide</a></li></ul>
+</section>
 <section aria-labelledby="guide"><h2 id="guide">Full study guide</h2>
 <p><a class="download" href="downloads/AI-System-Design-Architecture-and-Interview-Guide.pdf">AI System Design Architecture and Interview Guide (PDF, 53 pages)</a></p>
 <section class="sources"><h2>Further reading</h2><ul><li><a href="https://github.com/ombharatiya/AI-Engineer-Interview-Questions/tree/main/11-ai-system-design">AI system design case studies</a></li><li><a href="https://github.com/ombharatiya/ai-system-design-guide">Production AI System Design Guide</a></li></ul></section></section></article>

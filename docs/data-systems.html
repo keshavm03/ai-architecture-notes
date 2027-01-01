@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data systems and HBase · AI Architecture Notes</title>
+<meta name="description" content="Understand how SQL, MongoDB, HBase, Kafka, BigQuery, and lakehouse systems fit together in a production architecture.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap masthead">
+    <a class="brand" href="./">AI Architecture Notes</a>
+    <nav aria-label="Chapters"><a href="system-design.html">System design</a>
+<a href="agent-harness.html">Agent harnesses</a>
+<a href="cs-fundamentals.html">CS interview questions</a>
+<a href="networking.html">Networking and SSH</a>
+<a href="pdfs.html">PDF library</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="article-head">
+  <p class="crumb"><a href="./">Library</a> / <a href="pdfs.html">PDF library</a></p>
+  <h1>Data systems and HBase</h1>
+  <p class="lead">Trace a database request, choose the right data store, then design an HBase timeline, an analytics pipeline, and a grounded AI tool.</p>
+  <p class="pdf-actions"><a href="downloads/Data-Systems-HBase-Kafka-and-AI-Study-Guide.pdf">Open the 28-page study guide</a> · <a href="labs/data_systems_lab.py" download>Download the local lab</a></p>
+</div>
+<div class="article-layout">
+  <aside class="toc"><nav aria-label="On this page"><p>On this page</p>
+    <ul><li><a href="#access">Database access and hosting</a></li><li><a href="#engines">Choose a store</a></li>
+    <li><a href="#hbase">HBase deep dive</a></li><li><a href="#analytics">Kafka and analytics</a></li>
+    <li><a href="#ai">AI data layer</a></li><li><a href="#practice">Working design</a></li></ul></nav></aside>
+  <article class="prose">
+    <section aria-labelledby="access"><h2 id="access">Database access and hosting</h2>
+      <ol class="flow"><li>Application request</li><li>SDK or driver and pool</li><li>Network and identity</li><li>Query and result</li></ol>
+      <p>To hit a database, the application uses a configured endpoint and a driver or SDK. The network path, identity, pool checkout, query execution, and permissions are independent checkpoints. An engine can be managed by a cloud provider, self-hosted on VMs, or operated on Kubernetes with persistent storage and explicit recovery.</p>
+    </section>
+    <section aria-labelledby="engines"><h2 id="engines">Choose a store from the query</h2>
+      <dl class="roles">
+        <dt>MySQL or PostgreSQL</dt><dd>Relational tables, constraints, transactions, and joins. Use a transaction for writes that must commit together.</dd>
+        <dt>MongoDB</dt><dd>Collections of BSON documents. Embed bounded data that is read together. Reference data with a different life cycle.</dd>
+        <dt>HBase and Bigtable</dt><dd>Wide-column rows with ordered keys. Use exact gets and bounded key-range scans for predictable serving patterns.</dd>
+        <dt>Redis and Solr</dt><dd>Redis supports hot lookups and coordination. Solr collections are distributed search indexes with shards and replicas.</dd>
+        <dt>BigQuery and ClickHouse</dt><dd>Analytical engines for large scans and aggregations. Partition and sort data to match the query shape.</dd>
+      </dl>
+      <p>The PDF includes a repo-based inventory. It distinguishes documented applications and migration plans from live deployment evidence.</p>
+    </section>
+    <section aria-labelledby="hbase"><h2 id="hbase">HBase deep dive</h2>
+      <p>An HBase row is identified by its key. Each family is declared up front and stores qualifiers such as <code>p:state</code>. Cell timestamps identify versions. A region is a contiguous key range served by a RegionServer.</p>
+      <ol class="flow"><li>Locate the region</li><li>WAL and MemStore</li><li>Flush HFiles</li><li>Compact</li></ol>
+      <p>The client locates a region and sends a write. The RegionServer logs and stages the mutation, later flushes sorted files, and compacts them. Reads merge eligible data from memory and files. The BlockCache, file indexes, and Bloom filters reduce I/O under suitable access patterns.</p>
+      <p>A key like <code>tenant|entity|time|event</code> supports an entity timeline through one bounded scan. A single hot entity can still concentrate writes. Salting by event ID spreads that entity’s writes and introduces a multi-range read and merge. The PDF explains when to use either shape, how splits and recovery work, and how HBase differs operationally from Bigtable.</p>
+    </section>
+    <section aria-labelledby="analytics"><h2 id="analytics">Kafka, Confluent, and analytics</h2>
+      <p>Kafka carries events through partitioned logs. A producer appends records, consumer groups divide partitions, and offsets record progress. Confluent provides Kafka ecosystem services and tooling such as Schema Registry and connectors. A client library alone does not identify where a broker is hosted.</p>
+      <p>Change-data capture can move SQL or MongoDB changes into the log. A downstream process can build an HBase serving view, load BigQuery or ClickHouse facts, or preserve events in a data lake. Delta Lake adds transactional table state over data files. Databricks is a platform that can run workloads over lakehouse data.</p>
+    </section>
+    <section aria-labelledby="ai"><h2 id="ai">Give an AI assistant the right source</h2>
+      <ul><li>Fetch current account facts through an authorized live service tool.</li>
+      <li>Retrieve policy passages with scope, source references, and a version or timestamp.</li>
+      <li>Query cohort metrics through an approved analytics tool with an explicit date range and freshness cutoff.</li></ul>
+      <p>Test whether a reply is grounded in what the tool actually observed. A provider acceptance, an observed delivery, and a read receipt are different facts.</p>
+      <p><a href="system-design.html">Continue to the AI system design study</a> · <a href="rcs-kafka.html">See the related RCS and Kafka pipeline</a></p>
+    </section>
+    <section aria-labelledby="practice"><h2 id="practice">Run the working design</h2>
+      <p>The local Python lab commits synthetic source events and an outbox, builds a sorted-key timeline and analytical facts, and verifies replay safety, tenant isolation, and late-event ordering. A second exercise compares one hot key prefix with 16 hash buckets.</p>
+      <pre><code>python3 data_systems_lab.py all</code></pre>
+      <p><a href="labs/data_systems_lab.py" download>Download the Python lab</a> · <a href="labs/hbase_study.rb" download>Download the optional HBase Shell exercise</a></p>
+      <p>The native shell exercise is for a disposable standalone HBase instance. The PDF explains which behaviors the portable lab models and how to try actual puts, gets, versions, and scans.</p>
+    </section>
+  </article>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap foot"><span>AI Architecture Notes</span>
+    <a href="https://github.com/keshavm03/ai-architecture-notes">View source on GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
